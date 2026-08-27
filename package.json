@@ -11,7 +11,7 @@
     "lint": "eslint . --ext ts,tsx,js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist --cname amrut.is-a.dev"
   },
   "dependencies": {
     "@emailjs/browser": "^3.12.1",
