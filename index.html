@@ -1,25 +1,97 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Theme Flash Prevention Script -->
+    <script>
+      (function() {
+        const theme = localStorage.getItem('portfolio_theme');
+        if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches) || !theme) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Amrut Gawade | Software Development Engineer (SDE) & Full-Stack Architect</title>
+    <meta name="title" content="Amrut Gawade | Software Development Engineer (SDE) & Full-Stack Architect" />
     <meta
       name="description"
-      content="Amrut's Portfolio - Showcase of my work and skills in web development."
+      content="Software Development Engineer (SDE) at Health India TPA Services Pvt. Ltd. Specialized in C#, ASP.Net Core, Java, Spring Boot, React, Next.js, TypeScript, and high-performance SQL database management. B.E. Computer Engineering from Mumbai University."
     />
-    <meta property="og:title" content="Amrut's Portfolio" />
+    <meta name="keywords" content="Amrut Gawade, Software Development Engineer, SDE, Health India TPA, Full-Stack Developer, C#, ASP.Net, .NET Core, Java, Spring Boot, React, Next.js, TypeScript, SQL Server, MySQL, MongoDB, Mumbai University, Software Architecture" />
+    <meta name="author" content="Amrut Gawade" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://amrut.is-a.dev/" />
+    <meta property="og:title" content="Amrut Gawade | SDE & Full-Stack Architect" />
     <meta
       property="og:description"
-      content="Showcase of my work and skills in web development."
+      content="Software Development Engineer at Health India TPA Services Pvt. Ltd. Engineering robust backend systems (C#, ASP.Net Core, Java Spring Boot), optimized database architectures, and reactive React/Next.js frontends."
     />
-    <meta property="og:image" content="./src/assets/projects/project-1.png" />
+    <meta property="og:image" content="/apple-touch-icon.png" />
+
+    <!-- Twitter Cards -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://amrut.is-a.dev/" />
+    <meta property="twitter:title" content="Amrut Gawade | Software Development Engineer (SDE)" />
     <meta
-      property="og:url"
-      content="https://amrutgawade.github.io/Portfolio/"
+      property="twitter:description"
+      content="SDE at Health India TPA Services Pvt. Ltd. specialized in scalable healthcare backend architectures, modern web applications, and high-performance databases."
     />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Amrut's Portfolio</title>
-    <!-- Google tag (gtag.js) -->
+    <meta property="twitter:image" content="/apple-touch-icon.png" />
+
+    <!-- Preconnect & Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- JSON-LD Structured Data Schema -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Amrut Gawade",
+        "jobTitle": "Software Development Engineer (SDE)",
+        "worksFor": {
+          "@type": "Organization",
+          "name": "Health India TPA Services Pvt. Ltd.",
+          "url": "https://www.healthindiatpa.com/"
+        },
+        "url": "https://amrut.is-a.dev/",
+        "sameAs": [
+          "https://github.com/amrutgawade",
+          "https://www.linkedin.com/in/amrut-gawade/"
+        ],
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Mumbai University (Gharda Institute of Technology)"
+        },
+        "knowsAbout": [
+          "C#",
+          "ASP.Net Core",
+          ".NET Core",
+          "Java",
+          "Spring Boot",
+          "React.js",
+          "Next.js",
+          "TypeScript",
+          "SQL Server",
+          "MySQL",
+          "MongoDB",
+          "RESTful APIs",
+          "Healthcare TPA Architecture"
+        ]
+      }
+    </script>
+
+    <!-- Google Analytics (preserved from original) -->
     <script
       async
       src="https://www.googletagmanager.com/gtag/js?id=G-YJ8W2M0JK8"
@@ -30,12 +102,11 @@
         dataLayer.push(arguments);
       }
       gtag("js", new Date());
-
       gtag("config", "G-YJ8W2M0JK8");
     </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
