@@ -1,22 +1,51 @@
-# Logs
+# dependencies
+node_modules
+.pnp
+.pnp.*
+
+# next.js build output
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+
+# vercel
+.vercel
+
+# environment files (keep secrets local; .env.example is the template)
+.env
+.env*.local
+.env.development
+.env.production
+!.env.example
+
+# logs
 logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-lerna-debug.log*
 
-node_modules
+# caches and test output
+.eslintcache
+coverage
+
+# old vite output
 dist
 dist-ssr
-*.local
 
-# Editor directories and files
+# local tool config
+.claude/
+
+# editors and OS
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+desktop.ini
 *.suo
 *.ntvs*
 *.njsproj

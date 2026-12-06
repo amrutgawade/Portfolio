@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --gutter: clamp(20px, 4.2vw, 64px);
+    /* light: the studio backdrop of the portrait */
+    --studio: 214 215 214;
+    --paper: 236 237 235;
+    --ink: 27 29 33;
+    --slate: 87 91 98;
+    --night: 30 33 36;
+    /* the x-ray under the hero is the opposite of the surface */
+    --xray-bg: 30 33 36;
+    --xray-fg: 233 234 231;
+    --xray-accent: 226 152 26;
+    --spot: 0;
+    color-scheme: light;
+  }
+
+  :root.dark {
+    --studio: 22 24 27;
+    --paper: 31 34 38;
+    --ink: 230 231 228;
+    --slate: 154 158 164;
+    --night: 14 15 17;
+    --xray-bg: 214 215 214;
+    --xray-fg: 27 29 33;
+    --xray-accent: 150 88 0;
+    --spot: 1;
+    color-scheme: dark;
+  }
+
+  html {
+    background: rgb(var(--studio));
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-studio font-sans text-ink antialiased;
+    transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
+    font-size: 17px;
+    line-height: 1.6;
+    font-feature-settings: 'ss01', 'kern';
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: theme('colors.marigold');
+    color: theme('colors.ink');
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.marigold');
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  input,
+  textarea {
+    caret-color: theme('colors.marigold');
+  }
+
+  /* custom scrollbar, quiet */
+  html {
+    scrollbar-color: rgb(var(--ink) / 0.35) transparent;
+    scrollbar-width: thin;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  label {
+    touch-action: manipulation;
+  }
+
+  /* the custom cursor replaces the system one on fine pointers only */
+  @media (pointer: fine) {
+    html.has-cursor,
+    html.has-cursor * {
+      cursor: none !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+    max-width: 1600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .display {
+    font-family: theme('fontFamily.display');
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  .link-line {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s var(--ease-out);
+    padding-bottom: 2px;
+  }
+  .link-line:hover,
+  .link-line:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  .link-under {
+    background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+    background-size: 100% 1px, 0% 1px;
+    background-position: 100% 100%, 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.6s var(--ease-out);
+    padding-bottom: 2px;
+  }
+  .link-under:hover,
+  .link-under:focus-visible {
+    background-size: 0% 1px, 100% 1px;
+    transition: background-size 0.6s var(--ease-out), background-size 0.6s var(--ease-out) 0.1s;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark .grain::after {
+    mix-blend-mode: screen;
+    opacity: 0.05;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

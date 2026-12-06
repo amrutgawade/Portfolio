@@ -1,233 +1,151 @@
-import React, { useRef, useState } from 'react';
-import emailjs from '@emailjs/browser';
-import toast from 'react-hot-toast';
-import confetti from 'canvas-confetti';
-import { 
-  Send, 
-  Mail, 
-  Terminal
-} from 'lucide-react';
-import { FaLinkedin, FaWhatsapp } from 'react-icons/fa6';
-import { PERSONAL_INFO } from '../data/portfolioData';
-import { soundFx } from '../utils/audio';
+'use client';
 
-interface ContactProps {
-  isDark?: boolean;
+import emailjs from '@emailjs/browser';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useRef, useState, type FormEvent } from 'react';
+import { PERSON } from '../data/site';
+import { EASE } from '../lib/hooks';
+import { Magnetic, RiseLines } from './Motion';
+
+type Status = 'idle' | 'sending' | 'sent' | 'fallback';
+
+function Field({ label, name, type = 'text', textarea }: { label: string; name: string; type?: string; textarea?: boolean }) {
+  const cls =
+    'peer w-full border-0 border-b border-night-rule bg-transparent px-0 pb-3 pt-7 text-[18px] text-night-ink outline-none transition-colors duration-300 placeholder:text-transparent focus:border-marigold focus-visible:outline-none';
+  return (
+    <div className="relative">
+      {textarea ? (
+        <textarea id={name} name={name} required rows={3} placeholder={label} className={`${cls} resize-none`} />
+      ) : (
+        <input id={name} name={name} type={type} required placeholder={label} autoComplete={type === 'email' ? 'email' : 'name'} spellCheck={type === 'email' ? false : undefined} className={cls} />
+      )}
+      <label
+        htmlFor={name}
+        className="pointer-events-none absolute left-0 top-7 origin-left text-[18px] text-night-slate transition-transform duration-300 ease-out peer-focus:-translate-y-7 peer-focus:scale-[0.72] peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:scale-[0.72]"
+      >
+        {label}
+      </label>
+    </div>
+  );
 }
 
-export const Contact: React.FC<ContactProps> = () => {
-  const form = useRef<HTMLFormElement | null>(null);
-  const [loading, setLoading] = useState(false);
+export function Contact() {
+  const form = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<Status>('idle');
+  const [copied, setCopied] = useState(false);
 
-  const sendEmail = async (e: React.FormEvent) => {
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(PERSON.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${PERSON.email}`;
+    }
+  };
+
+  const send = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.current) return;
-
-    setLoading(true);
-    soundFx.playClick(800);
-
-    const serviceId = import.meta.env.VITE_SERVICE_ID || "service_rgj3akl";
-    const templateId = import.meta.env.VITE_TEMPLATE_ID || "template_byizc8o";
-    const publicKey = import.meta.env.VITE_PUBLIC_KEY || "GdDC0KGYp1caqauep";
-
+    if (!form.current || status === 'sending') return;
+    setStatus('sending');
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'service_rgj3akl';
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_byizc8o';
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'GdDC0KGYp1caqauep';
     try {
       await emailjs.sendForm(serviceId, templateId, form.current, publicKey);
-      soundFx.playSuccess();
-      toast.success("Message dispatched successfully! I will get back to you shortly.");
       form.current.reset();
-
-      // Trigger celebratory confetti
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 }
-      });
-    } catch (error: unknown) {
-      console.error("Email dispatch error:", error);
-      
-      // Fallback: prompt visitor and open mailto with prefilled details
-      toast.error(
-        "Automated gateway unavailable. Opening your email app to send...",
-        { duration: 5000 }
-      );
-
-      if (form.current) {
-        const formData = new FormData(form.current);
-        const name = (formData.get('user_name') as string) || '';
-        const email = (formData.get('user_email') as string) || '';
-        const message = (formData.get('message') as string) || '';
-
-        const mailtoUrl = `mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(
-          `Inquiry from ${name} (via Portfolio)`
-        )}&body=${encodeURIComponent(
-          `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-        )}`;
-
-        setTimeout(() => {
-          window.location.href = mailtoUrl;
-        }, 800);
-      }
-    } finally {
-      setLoading(false);
+      setStatus('sent');
+    } catch {
+      const d = new FormData(form.current);
+      const name = String(d.get('user_name') || '');
+      const email = String(d.get('user_email') || '');
+      const message = String(d.get('message') || '');
+      setStatus('fallback');
+      const href = `mailto:${PERSON.email}?subject=${encodeURIComponent(`Hello from ${name}`)}&body=${encodeURIComponent(
+        `${message}\n\n${name}\n${email}`,
+      )}`;
+      setTimeout(() => (window.location.href = href), 900);
     }
   };
 
   return (
-    <section id="contact" className="relative py-28 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="flex flex-col items-center text-center space-y-3 mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-indigo-700 dark:text-indigo-400 text-xs font-mono">
-            <Mail className="w-3.5 h-3.5" />
-            <span>06 // Let's Build Together</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Have an idea or high-impact engineering role?
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-2xl">
-            Whether you're looking for a Senior Full-Stack Engineer, need architectural guidance, or want to build a scalable product from scratch — let's connect.
-          </p>
-        </div>
+    <section id="contact" aria-label="Contact" className="relative bg-night pb-16 pt-[clamp(110px,14vw,220px)] text-night-ink">
+      <div className="shell">
+        <RiseLines
+          as="h2"
+          lines={['Have a system to untangle,', 'or a product to ship?']}
+          className="display max-w-[16ch] text-[clamp(2.8rem,7.2vw,7rem)] md:max-w-none"
+        />
 
-        {/* Contact Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          {/* Left Direct Channels & Card */}
-          <div className="lg:col-span-5 p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-950/80 border border-slate-200/90 dark:border-white/10 shadow-lg shadow-slate-200/50 dark:shadow-2xl flex flex-col justify-between space-y-6">
-            <div className="space-y-6">
-              <div>
-                <h3 className="font-display font-bold text-xl text-slate-900 dark:text-white">
-                  Direct Engineering Inquiries
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  Fastest response via email or WhatsApp direct line.
+        <div className="mt-[clamp(56px,7vw,100px)] grid grid-cols-12 gap-x-[var(--gutter)] gap-y-16">
+          <div className="col-span-12 lg:col-span-6">
+            <p className="text-[15px] text-night-slate">Write to me</p>
+            <Magnetic strength={0.14} className="mt-3">
+              <a
+                href={`mailto:${PERSON.email}`}
+                className="link-under display block text-[clamp(1.35rem,6.2vw,3.2rem)] leading-tight lg:text-[clamp(1.6rem,3.5vw,3.2rem)]"
+                data-cursor="link"
+              >
+                {PERSON.email}
+              </a>
+            </Magnetic>
+            <div className="mt-6 flex items-center gap-6 text-[15px]">
+              <button type="button" onClick={copy} className="relative inline-flex h-11 items-center rounded-full border border-night-rule px-5 transition-colors duration-300 hover:border-night-ink active:scale-[0.97]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={copied ? 'y' : 'n'}
+                    initial={{ y: 8, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -8, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: EASE }}
+                  >
+                    {copied ? 'Copied' : 'Copy address'}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+              <a href={PERSON.cvUrl} target="_blank" rel="noreferrer" className="link-under">
+                Download résumé
+              </a>
+            </div>
+
+            <ul className="mt-16 grid max-w-md grid-cols-2 gap-y-3 text-[17px]">
+              {PERSON.socials.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2">
+                    <span className="link-line">{s.label}</span>
+                    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="opacity-60 transition-transform duration-500 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                      <path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                    </svg>
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="col-span-12 lg:col-span-5 lg:col-start-8">
+            <p className="text-[15px] text-night-slate">Or leave a note here</p>
+            <form ref={form} onSubmit={send} className="mt-2 space-y-6" noValidate={false}>
+              <Field label="Your name" name="user_name" />
+              <Field label="Email" name="user_email" type="email" />
+              <Field label="What are you working on?" name="message" textarea />
+              <div className="flex flex-wrap items-center gap-6 pt-4">
+                <button
+                  type="submit"
+                  disabled={status === 'sending'}
+                  className="inline-flex h-12 items-center rounded-full bg-night-ink px-7 text-[15px] font-medium text-[#1B1D21] transition-[transform,background-color,opacity] duration-300 hover:bg-white active:scale-[0.97] disabled:opacity-60"
+                >
+                  {status === 'sending' ? 'Sending…' : 'Send message'}
+                </button>
+                <p role="status" className="text-[15px] text-night-slate">
+                  {status === 'sent' && 'Message sent. I’ll reply soon.'}
+                  {status === 'fallback' && 'The form couldn’t send. Opening your email app instead.'}
                 </p>
               </div>
-
-              {/* Channels */}
-              <div className="space-y-3 font-mono text-xs">
-                <a
-                  href={`mailto:${PERSONAL_INFO.email}`}
-                  onClick={() => soundFx.playClick(900)}
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-dark-900/60 border border-slate-200/80 dark:border-white/5 hover:border-indigo-500/40 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors group"
-                >
-                  <div className="w-9 h-9 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-500 uppercase block">Email Address</span>
-                    <span className="text-slate-800 dark:text-slate-200 font-semibold">{PERSONAL_INFO.email}</span>
-                  </div>
-                </a>
-
-                <a
-                  href={PERSONAL_INFO.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => soundFx.playClick(900)}
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-dark-900/60 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/40 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors group"
-                >
-                  <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
-                    <FaWhatsapp className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-500 uppercase block">WhatsApp Direct</span>
-                    <span className="text-slate-800 dark:text-slate-200 font-semibold">{PERSONAL_INFO.phone}</span>
-                  </div>
-                </a>
-
-                <a
-                  href={PERSONAL_INFO.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => soundFx.playClick(900)}
-                  className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-dark-900/60 border border-slate-200/80 dark:border-white/5 hover:border-cyan-500/40 hover:bg-cyan-50 dark:hover:bg-cyan-500/10 transition-colors group"
-                >
-                  <div className="w-9 h-9 rounded-lg bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/20 flex items-center justify-center text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
-                    <FaLinkedin className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-slate-500 uppercase block">LinkedIn Profile</span>
-                    <span className="text-slate-800 dark:text-slate-200 font-semibold">/in/amrut-gawade</span>
-                  </div>
-                </a>
-              </div>
-            </div>
-
-            {/* Availability pill */}
-            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-xs text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              <span>Available for Senior Software Developer roles &amp; consulting.</span>
-            </div>
-          </div>
-
-          {/* Right Functional Contact Form */}
-          <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-white dark:bg-dark-950/90 border border-slate-200/90 dark:border-white/10 shadow-lg shadow-slate-200/50 dark:shadow-2xl font-mono">
-            <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-200 dark:border-white/10 text-xs text-slate-500 dark:text-slate-400">
-              <span className="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-semibold">
-                <Terminal className="w-4 h-4" />
-                // Transmission Terminal
-              </span>
-              <span>GATEWAY: EmailJS Active</span>
-            </div>
-
-            <form ref={form} onSubmit={sendEmail} className="space-y-4">
-              <div>
-                <label className="block text-[11px] text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5 font-semibold">
-                  Your Full Name
-                </label>
-                <input
-                  type="text"
-                  name="user_name"
-                  required
-                  placeholder="e.g. Alex Morgan"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-dark-900/90 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-indigo-500 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5 font-semibold">
-                  Your Email Address
-                </label>
-                <input
-                  type="email"
-                  name="user_email"
-                  required
-                  placeholder="e.g. alex@company.com"
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-dark-900/90 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-indigo-500 transition-colors"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5 font-semibold">
-                  Project or Engineering Requirement Details
-                </label>
-                <textarea
-                  name="message"
-                  required
-                  rows={5}
-                  placeholder="Describe your project, architectural goals, timeline, or position details..."
-                  className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-dark-900/90 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-indigo-500 transition-colors resize-none"
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-4 px-6 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white rounded-xl font-semibold text-xs uppercase tracking-wider shadow-lg shadow-indigo-600/30 transition-all duration-200 disabled:opacity-50"
-              >
-                {loading ? (
-                  <span>Transmitting Payload...</span>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    <span>Send Message to Amrut</span>
-                  </>
-                )}
-              </button>
             </form>
           </div>
         </div>
       </div>
     </section>
   );
-};
+}
