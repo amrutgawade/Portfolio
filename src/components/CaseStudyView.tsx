@@ -1,19 +1,14 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { PROJECTS, projectBySlug } from '../data/site';
 import { EASE } from '../lib/hooks';
 import { useGoTo } from '../lib/nav';
-import { FadeIn, RevealImage, RiseLines } from './Motion';
-
-function Arrow({ className = '' }: { className?: string }) {
-  return (
-    <svg width="12" height="12" viewBox="0 0 10 10" aria-hidden className={className}>
-      <path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" strokeWidth="1.1" />
-    </svg>
-  );
-}
+import { Pipeline, PRISM_STAGES } from './Diagrams';
+import { FadeIn } from './Motion';
 
 export function CaseStudyView({ slug }: { slug: string }) {
   const p = projectBySlug(slug);
@@ -23,140 +18,137 @@ export function CaseStudyView({ slug }: { slug: string }) {
 
   const idx = PROJECTS.findIndex((x) => x.slug === p.slug);
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
+  const up = (i: number) =>
+    reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, ease: EASE, delay: 0.05 + i * 0.07 } };
+  const host = p.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
-    <article className="bg-studio">
-      <header className="shell pb-[clamp(48px,6vw,90px)] pt-[clamp(130px,16vw,210px)]">
+    <article>
+      <header className="shell pb-14 pt-32 sm:pt-36">
         <motion.a
+          {...up(0)}
           href="/#work"
           onClick={(e) => {
             e.preventDefault();
             goTo('work');
           }}
-          className="link-under inline-block text-[15px] text-slate"
-          initial={reduce ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
+          className="inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-fg"
         >
-          All work
+          <ArrowLeft size={14} aria-hidden /> All work
         </motion.a>
-        <RiseLines as="h1" lines={[p.name]} play className="display mt-6 text-[clamp(3.2rem,10vw,10rem)]" delay={0.35} />
-        <div className="mt-10 grid grid-cols-12 gap-x-[var(--gutter)] gap-y-10">
-          <motion.p
-            className="col-span-12 max-w-[30ch] text-[clamp(1.25rem,1.9vw,1.6rem)] leading-[1.4] md:col-span-6"
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.6 }}
-          >
-            {p.line}
-          </motion.p>
-          <motion.dl
-            className="col-span-12 grid grid-cols-2 gap-x-6 gap-y-6 text-[15px] md:col-span-6"
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, ease: EASE, delay: 0.7 }}
-          >
+        <motion.p {...up(1)} className="mt-10 text-[13px] text-cyan">
+          {p.kind}
+        </motion.p>
+        <motion.h1 {...up(2)} className="display mt-3 text-[clamp(3rem,8vw,6.5rem)]">
+          {p.name}
+        </motion.h1>
+        <motion.div {...up(3)} className="mt-8 grid gap-10 md:grid-cols-[1.2fr_1fr]">
+          <p className="max-w-[32ch] text-[clamp(1.2rem,1.8vw,1.5rem)] leading-[1.4] text-muted">{p.line}</p>
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-[14px]">
             <div>
-              <dt className="text-slate">Role</dt>
+              <dt className="text-faint">Role</dt>
               <dd className="mt-1">{p.role}</dd>
             </div>
             <div>
-              <dt className="text-slate">Context</dt>
-              <dd className="mt-1">{p.context}</dd>
-            </div>
-            <div>
-              <dt className="text-slate">Built with</dt>
+              <dt className="text-faint">Built with</dt>
               <dd className="mt-1">{p.stack.join(', ')}</dd>
             </div>
-            <div>
-              <dt className="text-slate">Links</dt>
-              <dd className="mt-1 flex flex-col items-start gap-1">
-                <a href={p.liveUrl} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-1.5">
-                  <span className="link-under">Visit the live site</span>
-                  <span className="sr-only">(opens in a new tab)</span>
-                  <Arrow className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+            <div className="col-span-2">
+              <dt className="sr-only">Links</dt>
+              <dd className="flex flex-wrap gap-2">
+                {p.links.map((l, i) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[14px] ${
+                      i === 0 ? 'bg-fg font-medium text-bg' : 'border border-line/[0.14] hover:bg-fg/[0.05]'
+                    }`}
+                  >
+                    {l.label}
+                    <ArrowUpRight size={14} aria-hidden />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                ))}
               </dd>
             </div>
-          </motion.dl>
-        </div>
+          </dl>
+        </motion.div>
       </header>
 
-      <div className="px-[clamp(0px,2vw,32px)]">
-        <div className="rounded-[4px] p-[clamp(16px,5vw,80px)]" style={{ backgroundColor: p.tone }}>
-          <RevealImage
-            src={p.cover.src}
-            alt={p.cover.alt}
-            eager
-            sizes="(min-width: 1400px) 1400px, 100vw"
-            className="mx-auto aspect-[16/10] w-full max-w-[1400px] rounded-[3px] shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)]"
-            imgClassName="object-top"
-            parallax={0}
-          />
+      <motion.div {...up(4)} className="shell">
+        <div className="overflow-hidden rounded-2xl border border-line/[0.1] shadow-[0_50px_100px_-50px_rgba(0,0,0,0.6)]">
+          <div className="flex h-9 items-center gap-1.5 border-b border-white/[0.06] bg-[#15171d] px-4">
+            {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
+              <span key={c} className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: c }} />
+            ))}
+            <span className="ml-3 truncate font-mono text-[11px] text-white/40">{host}</span>
+          </div>
+          <div className="relative aspect-[16/10]">
+            <Image src={p.cover.src} alt={p.cover.alt} fill priority sizes="(min-width: 1320px) 1220px, 94vw" placeholder="blur" className="object-cover object-top" />
+          </div>
         </div>
-      </div>
+      </motion.div>
 
-      <section className="shell grid grid-cols-12 gap-x-[var(--gutter)] gap-y-14 py-[clamp(90px,11vw,170px)]">
-        <FadeIn className="col-span-12 md:col-span-5">
-          <h2 className="text-[15px] text-slate">The brief</h2>
-          <p className="display mt-4 text-[clamp(1.7rem,2.8vw,2.5rem)] leading-[1.18] tracking-[-0.02em]">{p.brief}</p>
+      <section className="shell grid gap-12 py-[clamp(80px,10vw,140px)] md:grid-cols-2 md:gap-16">
+        <FadeIn>
+          <h2 className="text-[13px] text-faint">The problem</h2>
+          <p className="mt-4 text-[clamp(1.4rem,2.3vw,2rem)] font-medium leading-[1.25] tracking-[-0.03em]">{p.brief}</p>
         </FadeIn>
-        <FadeIn className="col-span-12 md:col-span-6 md:col-start-7 md:pt-24" delay={0.1}>
-          <h2 className="text-[15px] text-slate">What I built</h2>
-          <p className="mt-4 max-w-[52ch] text-[18px] leading-[1.65]">{p.built}</p>
+        <FadeIn delay={0.08} className="md:pt-10">
+          <h2 className="text-[13px] text-faint">What I built</h2>
+          <p className="mt-4 max-w-[54ch] text-[16px] leading-[1.7] text-muted">{p.built}</p>
         </FadeIn>
       </section>
 
-      <section className="shell grid grid-cols-12 gap-x-[var(--gutter)] pb-[clamp(90px,11vw,170px)]">
-        <h2 className="col-span-12 mb-8 text-[15px] text-slate md:col-span-4 md:mb-0">Decisions worth noting</h2>
-        <ul className="col-span-12 border-t border-rule md:col-span-8">
+      {p.slug === 'prismdesk' && (
+        <section aria-labelledby="pipe-title" className="shell pb-[clamp(80px,10vw,140px)]">
+          <FadeIn>
+            <h2 id="pipe-title" className="mb-6 text-[13px] text-faint">
+              How a frame travels
+            </h2>
+          </FadeIn>
+          <Pipeline stages={PRISM_STAGES} />
+        </section>
+      )}
+
+      <section aria-labelledby="dec-title" className="shell grid gap-8 pb-[clamp(80px,10vw,140px)] md:grid-cols-[1fr_2fr]">
+        <h2 id="dec-title" className="text-[13px] text-faint">
+          Engineering decisions
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
           {p.decisions.map((d, i) => (
-            <li key={i} className="border-b border-rule py-6">
-              <FadeIn delay={i * 0.05}>
-                <p className="max-w-[56ch] text-[18px] leading-[1.6]">{d}</p>
-              </FadeIn>
-            </li>
+            <FadeIn key={i} delay={i * 0.05} className="panel p-5">
+              <span aria-hidden className="block h-px w-6 bg-gradient-to-r from-cyan to-violet" />
+              <p className="mt-4 text-[15px] leading-[1.6]">{d}</p>
+            </FadeIn>
           ))}
-        </ul>
+        </div>
       </section>
 
       {p.gallery.length > 0 && (
-        <section aria-label="More screens" className="shell space-y-[clamp(40px,6vw,90px)] pb-[clamp(90px,11vw,170px)]">
-          {p.gallery.map((g, i) => (
-            <div key={g.src.src} className="grid grid-cols-12 gap-x-[var(--gutter)]">
-              <div className={i % 2 === 0 ? 'col-span-12 md:col-span-9' : 'col-span-12 md:col-span-9 md:col-start-4'}>
-                <RevealImage src={g.src} alt={g.alt} sizes="(min-width: 820px) 75vw, 100vw" className="aspect-[16/10] w-full rounded-[3px] bg-paper" imgClassName="object-top" parallax={24} />
-              </div>
-            </div>
+        <section aria-label="More screens" className="shell space-y-6 pb-[clamp(80px,10vw,140px)]">
+          {p.gallery.map((g) => (
+            <FadeIn key={g.src.src}>
+              <figure className="overflow-hidden rounded-2xl border border-line/[0.1] bg-surface">
+                <Image src={g.src} alt={g.alt} sizes="(min-width: 1320px) 1220px, 94vw" placeholder="blur" className="mx-auto h-auto w-full" />
+              </figure>
+            </FadeIn>
           ))}
         </section>
       )}
 
-      {p.outcome && (
-        <section className="shell pb-[clamp(90px,11vw,170px)]">
-          <div className="grid grid-cols-12 gap-x-[var(--gutter)] border-t border-rule pt-10">
-            <h2 className="col-span-12 mb-6 text-[15px] text-slate md:col-span-4">Outcome</h2>
-            <RiseLines as="p" lines={[p.outcome]} className="display col-span-12 text-[clamp(2.2rem,4.6vw,4.4rem)] md:col-span-8" />
+      <Link href={`/work/${next.slug}`} className="group block border-t border-line/[0.08]">
+        <div className="shell flex items-end justify-between gap-6 py-[clamp(64px,9vw,120px)]">
+          <div>
+            <p className="text-[13px] text-faint">Next project</p>
+            <p className="display mt-3 text-[clamp(2.4rem,6vw,4.8rem)] transition-transform duration-500 ease-out group-hover:translate-x-2">{next.name}</p>
+            <p className="mt-2 text-[15px] text-muted">{next.line}</p>
           </div>
-        </section>
-      )}
-
-      <Link
-        href={`/work/${next.slug}`}
-        className="group relative block overflow-hidden bg-night text-night-ink"
-        data-cursor="view"
-        data-cursor-label="Next"
-      >
-        <div
-          className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-40"
-          style={{ backgroundImage: `url(${next.cover.src.src})`, backgroundSize: 'cover', backgroundPosition: 'top' }}
-          aria-hidden
-        />
-        <div className="shell relative py-[clamp(80px,12vw,180px)]">
-          <p className="text-[15px] text-night-slate">Next project</p>
-          <p className="display mt-4 text-[clamp(3rem,9vw,9rem)] transition-transform duration-700 ease-out group-hover:translate-x-4">
-            {next.name}
-          </p>
+          <span className="grid h-14 w-14 flex-none place-items-center rounded-full border border-line/[0.14] transition-colors duration-300 group-hover:bg-fg group-hover:text-bg">
+            <ArrowRight size={20} aria-hidden />
+          </span>
         </div>
       </Link>
     </article>

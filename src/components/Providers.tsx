@@ -2,11 +2,10 @@
 
 import { ThemeProvider } from 'next-themes';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
-import { ReadyCtx, useSmooth } from '../lib/hooks';
+import { useEffect, type ReactNode } from 'react';
+import { useSmooth } from '../lib/hooks';
 import { SmoothScroll } from '../lib/smooth';
-import { Footer, Loader, Nav, ScrollProgress } from './Chrome';
-import { Cursor } from './Cursor';
+import { Footer, Nav, ScrollProgress } from './Chrome';
 
 /** After arriving on the home page with a #section in the URL, land on that section. */
 function HashLanding() {
@@ -22,19 +21,14 @@ function HashLanding() {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
-  const [ready, setReady] = useState(false);
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
+    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
       <SmoothScroll>
-        <ReadyCtx.Provider value={ready}>
-          <Loader onDone={() => setReady(true)} />
-          <HashLanding />
-          <Cursor />
-          <ScrollProgress />
-          <Nav />
-          <main id="main">{children}</main>
-          <Footer />
-        </ReadyCtx.Provider>
+        <HashLanding />
+        <ScrollProgress />
+        <Nav />
+        <main id="main">{children}</main>
+        <Footer />
       </SmoothScroll>
     </ThemeProvider>
   );

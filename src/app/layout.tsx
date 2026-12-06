@@ -1,13 +1,17 @@
 import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
 import { Providers } from '../components/Providers';
 import { PERSON, PROJECTS, SITE_URL } from '../data/site';
 import './globals.css';
 
-const TITLE = 'Amrut Gawade, software engineer in Mumbai';
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap' });
+
+const TITLE = 'Amrut Gawade, full-stack software engineer in Mumbai';
 const DESCRIPTION =
-  'Amrut Gawade is a software engineer in Mumbai. Software Development Engineer at Health India TPA Services, building insurance systems in C# and .NET, and websites in React and Next.js.';
+  'Amrut Gawade is a full-stack software engineer in Mumbai who builds complete products: websites, SaaS, APIs, desktop apps and databases. Creator of PrismDesk. Software Development Engineer at Health India TPA Services.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,9 +24,13 @@ export const metadata: Metadata = {
     'Amrut Gawade',
     'Amrut',
     'Gawade',
+    'full-stack software engineer',
     'software engineer Mumbai',
     'software development engineer',
     'full-stack developer',
+    'PrismDesk',
+    'Rust',
+    'C#',
     'ASP.NET Core',
     'React',
     'Next.js',
@@ -38,7 +46,7 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     locale: 'en_IN',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Amrut Gawade, software engineer in Mumbai' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Amrut Gawade, full-stack software engineer' }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -53,8 +61,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#D6D7D6' },
-    { media: '(prefers-color-scheme: dark)', color: '#16181B' },
+    { media: '(prefers-color-scheme: light)', color: '#F3F4F7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0E1016' },
   ],
   colorScheme: 'light dark',
 };
@@ -73,7 +81,7 @@ const jsonLd = {
       jobTitle: PERSON.role,
       worksFor: { '@type': 'Organization', name: PERSON.company, url: PERSON.companyUrl },
       address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressRegion: 'Maharashtra', addressCountry: 'IN' },
-      knowsAbout: ['C#', 'ASP.NET Core', 'SQL Server', 'React', 'Next.js', 'TypeScript', 'Web development'],
+      knowsAbout: ['Full-stack development', 'C#', 'ASP.NET Core', 'SQL Server', 'Java', 'Spring Boot', 'Node.js', 'React', 'Next.js', 'TypeScript', 'Rust', 'Desktop applications', 'REST APIs'],
       sameAs: PERSON.socials.filter((s) => s.label !== 'WhatsApp').map((s) => s.href),
     },
     {
@@ -100,17 +108,17 @@ const GA_ID = 'G-YJ8W2M0JK8';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning>
+    // next-themes sets the theme class on <html> before React hydrates, so that one attribute is expected to differ
+    <html lang="en-IN" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://api.fontshare.com" crossOrigin="" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=zodiak@300,400&f[]=switzer@400,500&display=swap" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
-      <body>
+      {/* Browser extensions (ColorZilla's cz-shortcut-listen, Grammarly and others) add attributes to <body> before
+          React hydrates. This only silences attribute differences on <body> itself, not on anything inside it. */}
+      <body suppressHydrationWarning>
         <a
           href="#main"
-          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-ink px-5 py-3 text-[15px] text-studio transition-transform focus:translate-y-0"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-fg px-5 py-3 text-[14px] text-bg transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>

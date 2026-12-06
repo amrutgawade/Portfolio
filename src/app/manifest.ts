@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Portfolio of Amrut Gawade, software engineer in Mumbai.',
     start_url: '/',
     display: 'browser',
-    background_color: '#D6D7D6',
-    theme_color: '#D6D7D6',
+    background_color: '#0E1016',
+    theme_color: '#0E1016',
     icons: [
       { src: '/favicon.ico', sizes: 'any', type: 'image/x-icon' },
       { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },

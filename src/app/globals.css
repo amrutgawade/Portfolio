@@ -3,40 +3,43 @@
 @tailwind utilities;
 
 @layer base {
+  /* dark is the default identity; light is the daylight version of the same system */
   :root {
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --gutter: clamp(20px, 4.2vw, 64px);
-    /* light: the studio backdrop of the portrait */
-    --studio: 214 215 214;
-    --paper: 236 237 235;
-    --ink: 27 29 33;
-    --slate: 87 91 98;
-    --night: 30 33 36;
-    /* the x-ray under the hero is the opposite of the surface */
-    --xray-bg: 30 33 36;
-    --xray-fg: 233 234 231;
-    --xray-accent: 226 152 26;
-    --spot: 0;
+    --gutter: clamp(20px, 4vw, 56px);
+    --bg: 243 244 247;
+    --surface: 255 255 255;
+    --raised: 234 236 241;
+    --fg: 16 19 26;
+    --muted: 84 91 106;
+    --faint: 132 139 154;
+    --line: 16 19 26;
+    --cyan: 8 145 132;
+    --violet: 103 84 230;
+    --glow: 0;
     color-scheme: light;
   }
 
   :root.dark {
-    --studio: 22 24 27;
-    --paper: 31 34 38;
-    --ink: 230 231 228;
-    --slate: 154 158 164;
-    --night: 14 15 17;
-    --xray-bg: 214 215 214;
-    --xray-fg: 27 29 33;
-    --xray-accent: 150 88 0;
-    --spot: 1;
+    --bg: 14 16 22;
+    --surface: 21 24 32;
+    --raised: 28 32 43;
+    --fg: 236 238 243;
+    --muted: 150 157 172;
+    --faint: 102 109 125;
+    --line: 236 238 243;
+    --cyan: 94 227 213;
+    --violet: 155 140 255;
+    --glow: 1;
     color-scheme: dark;
   }
 
   html {
-    background: rgb(var(--studio));
+    background: rgb(var(--bg));
     -webkit-text-size-adjust: 100%;
-    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: rgb(var(--fg) / 0.25) transparent;
+    scrollbar-width: thin;
   }
 
   html.lenis,
@@ -51,118 +54,100 @@
   }
 
   body {
-    @apply bg-studio font-sans text-ink antialiased;
-    transition: background-color 0.5s var(--ease-out), color 0.5s var(--ease-out);
-    font-size: 17px;
+    @apply bg-bg font-sans text-fg antialiased;
+    font-size: 16px;
     line-height: 1.6;
-    font-feature-settings: 'ss01', 'kern';
     overflow-x: hidden;
+    transition: background-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
   }
 
   ::selection {
-    background: theme('colors.marigold');
-    color: theme('colors.ink');
+    background: rgb(var(--violet) / 0.35);
   }
 
   :focus-visible {
-    outline: 2px solid theme('colors.marigold');
+    outline: 2px solid rgb(var(--cyan));
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
-  input,
-  textarea {
-    caret-color: theme('colors.marigold');
-  }
-
-  /* custom scrollbar, quiet */
-  html {
-    scrollbar-color: rgb(var(--ink) / 0.35) transparent;
-    scrollbar-width: thin;
-  }
-
-  img {
-    -webkit-user-drag: none;
-  }
-
-  html {
-    -webkit-tap-highlight-color: transparent;
-  }
   a,
   button,
   label {
     touch-action: manipulation;
   }
 
-  /* the custom cursor replaces the system one on fine pointers only */
-  @media (pointer: fine) {
-    html.has-cursor,
-    html.has-cursor * {
-      cursor: none !important;
-    }
+  img {
+    -webkit-user-drag: none;
   }
 }
 
 @layer components {
   .shell {
-    padding-left: var(--gutter);
-    padding-right: var(--gutter);
-    max-width: 1600px;
-    margin-left: auto;
-    margin-right: auto;
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
   .display {
-    font-family: theme('fontFamily.display');
-    font-weight: 300;
-    letter-spacing: -0.03em;
-    line-height: 0.95;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
     text-wrap: balance;
   }
 
-  .link-line {
+  .h2 {
+    font-size: clamp(2.2rem, 4.6vw, 3.9rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+    line-height: 1.55;
+    color: rgb(var(--muted));
+    text-wrap: pretty;
+  }
+
+  /* a hairline surface: the one container style, used sparingly */
+  .panel {
+    background: rgb(var(--surface));
+    border: 1px solid rgb(var(--line) / 0.09);
+    border-radius: 16px;
+  }
+
+  .signal-text {
+    background: linear-gradient(90deg, rgb(var(--cyan)), rgb(var(--violet)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .link-u {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size 0.5s var(--ease-out);
-    padding-bottom: 2px;
+    transition: background-size 0.45s var(--ease-out);
+    padding-bottom: 1px;
   }
-  .link-line:hover,
-  .link-line:focus-visible {
+  .link-u:hover,
+  .link-u:focus-visible {
     background-size: 100% 1px;
-  }
-
-  .link-under {
-    background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
-    background-size: 100% 1px, 0% 1px;
-    background-position: 100% 100%, 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.6s var(--ease-out);
-    padding-bottom: 2px;
-  }
-  .link-under:hover,
-  .link-under:focus-visible {
-    background-size: 0% 1px, 100% 1px;
-    transition: background-size 0.6s var(--ease-out), background-size 0.6s var(--ease-out) 0.1s;
   }
 
   .tnum {
     font-variant-numeric: tabular-nums;
   }
 
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.07;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  .dark .grain::after {
-    mix-blend-mode: screen;
-    opacity: 0.05;
+  /* faint engineering grid behind diagrams */
+  .grid-bg {
+    background-image: linear-gradient(rgb(var(--line) / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--line) / 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
 }
 
@@ -175,4 +160,22 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* a frame of data travelling along a connector */
+@keyframes travel-x {
+  0% { left: 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+@keyframes travel-y {
+  0% { top: 0; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(2.4); opacity: 0; }
 }

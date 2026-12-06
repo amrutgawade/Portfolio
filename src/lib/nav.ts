@@ -5,10 +5,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSmooth } from './hooks';
 
 export const SECTIONS = [
+  { id: 'capabilities', label: 'Capabilities' },
   { id: 'work', label: 'Work' },
-  { id: 'about', label: 'About' },
-  { id: 'craft', label: 'Craft' },
-  { id: 'journey', label: 'Journey' },
+  { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ];
 

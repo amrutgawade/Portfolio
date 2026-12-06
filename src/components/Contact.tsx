@@ -2,29 +2,36 @@
 
 import emailjs from '@emailjs/browser';
 import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
+import Image from 'next/image';
 import { useRef, useState, type FormEvent } from 'react';
 import { PERSON } from '../data/site';
 import { EASE } from '../lib/hooks';
-import { Magnetic, RiseLines } from './Motion';
+import { FadeIn, RiseLines } from './Motion';
 
 type Status = 'idle' | 'sending' | 'sent' | 'fallback';
 
 function Field({ label, name, type = 'text', textarea }: { label: string; name: string; type?: string; textarea?: boolean }) {
   const cls =
-    'peer w-full border-0 border-b border-night-rule bg-transparent px-0 pb-3 pt-7 text-[18px] text-night-ink outline-none transition-colors duration-300 placeholder:text-transparent focus:border-marigold focus-visible:outline-none';
+    'w-full rounded-xl border border-line/[0.12] bg-bg/60 px-4 py-3 text-[15px] text-fg outline-none transition-colors duration-300 placeholder:text-faint focus:border-cyan/70 focus-visible:outline-none';
   return (
-    <div className="relative">
-      {textarea ? (
-        <textarea id={name} name={name} required rows={3} placeholder={label} className={`${cls} resize-none`} />
-      ) : (
-        <input id={name} name={name} type={type} required placeholder={label} autoComplete={type === 'email' ? 'email' : 'name'} spellCheck={type === 'email' ? false : undefined} className={cls} />
-      )}
-      <label
-        htmlFor={name}
-        className="pointer-events-none absolute left-0 top-7 origin-left text-[18px] text-night-slate transition-transform duration-300 ease-out peer-focus:-translate-y-7 peer-focus:scale-[0.72] peer-[:not(:placeholder-shown)]:-translate-y-7 peer-[:not(:placeholder-shown)]:scale-[0.72]"
-      >
+    <div>
+      <label htmlFor={name} className="mb-1.5 block text-[13px] text-muted">
         {label}
       </label>
+      {textarea ? (
+        <textarea id={name} name={name} required rows={4} className={`${cls} resize-none`} placeholder="A product idea, a system to fix, a role…" />
+      ) : (
+        <input
+          id={name}
+          name={name}
+          type={type}
+          required
+          autoComplete={type === 'email' ? 'email' : 'name'}
+          spellCheck={type === 'email' ? false : undefined}
+          className={cls}
+        />
+      )}
     </div>
   );
 }
@@ -69,53 +76,66 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" aria-label="Contact" className="relative bg-night pb-16 pt-[clamp(110px,14vw,220px)] text-night-ink">
-      <div className="shell">
-        <RiseLines
-          as="h2"
-          lines={['Have a system to untangle,', 'or a product to ship?']}
-          className="display max-w-[16ch] text-[clamp(2.8rem,7.2vw,7rem)] md:max-w-none"
-        />
+    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden pb-[clamp(72px,9vw,128px)] pt-[clamp(40px,6vw,80px)]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[-30%] left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 opacity-[calc(0.4+var(--glow)*0.4)]"
+        style={{ background: 'radial-gradient(closest-side, rgb(var(--violet) / 0.14), rgb(var(--cyan) / 0.05) 60%, transparent)' }}
+      />
+      <div className="shell relative">
+        <div className="panel grid gap-12 p-6 sm:p-10 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:p-14">
+          <div className="flex flex-col">
+            <RiseLines as="h2" id="contact-title" lines={['Have an idea?', 'Let’s build it.']} className="h2" />
+            <FadeIn>
+              <p className="lede mt-5 max-w-[36ch]">
+                Products, platforms, or a full-time role. Tell me what you are working on.
+              </p>
+            </FadeIn>
 
-        <div className="mt-[clamp(56px,7vw,100px)] grid grid-cols-12 gap-x-[var(--gutter)] gap-y-16">
-          <div className="col-span-12 lg:col-span-6">
-            <p className="text-[15px] text-night-slate">Write to me</p>
-            <Magnetic strength={0.14} className="mt-3">
-              <a
-                href={`mailto:${PERSON.email}`}
-                className="link-under display block text-[clamp(1.35rem,6.2vw,3.2rem)] leading-tight lg:text-[clamp(1.6rem,3.5vw,3.2rem)]"
-                data-cursor="link"
-              >
-                {PERSON.email}
-              </a>
-            </Magnetic>
-            <div className="mt-6 flex items-center gap-6 text-[15px]">
-              <button type="button" onClick={copy} className="relative inline-flex h-11 items-center rounded-full border border-night-rule px-5 transition-colors duration-300 hover:border-night-ink active:scale-[0.97]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={copied ? 'y' : 'n'}
-                    initial={{ y: 8, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: -8, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: EASE }}
-                  >
-                    {copied ? 'Copied' : 'Copy address'}
-                  </motion.span>
-                </AnimatePresence>
-              </button>
-              <a href={PERSON.cvUrl} target="_blank" rel="noreferrer" className="link-under">
-                Download résumé
-              </a>
+            <div className="mt-10">
+              <div className="flex items-center gap-3">
+                <Image src={PERSON.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full border border-line/[0.12] object-cover" />
+                <p className="text-[13px] leading-tight text-faint">
+                  <span className="block text-[14px] text-fg">Write to me directly</span>
+                  Email
+                </p>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <a href={`mailto:${PERSON.email}`} className="link-u break-all text-[clamp(1.15rem,2.2vw,1.6rem)] font-medium tracking-[-0.02em]">
+                  {PERSON.email}
+                </a>
+                <button
+                  type="button"
+                  onClick={copy}
+                  aria-label={copied ? 'Email address copied' : 'Copy email address'}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-line/[0.14] text-muted transition-colors hover:text-fg active:scale-95"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={copied ? 'y' : 'n'}
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      exit={{ scale: 0.6, opacity: 0 }}
+                      transition={{ duration: 0.18, ease: EASE }}
+                    >
+                      {copied ? <Check size={15} className="text-cyan" aria-hidden /> : <Copy size={15} aria-hidden />}
+                    </motion.span>
+                  </AnimatePresence>
+                </button>
+              </div>
             </div>
 
-            <ul className="mt-16 grid max-w-md grid-cols-2 gap-y-3 text-[17px]">
+            <ul className="mt-auto flex flex-wrap gap-2 pt-10">
               {PERSON.socials.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-2">
-                    <span className="link-line">{s.label}</span>
-                    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className="opacity-60 transition-transform duration-500 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                      <path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-                    </svg>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-line/[0.12] px-3.5 py-1.5 text-[14px] text-muted transition-colors hover:border-line/[0.25] hover:text-fg"
+                  >
+                    {s.label}
+                    <ArrowUpRight size={13} aria-hidden />
                     <span className="sr-only">(opens in a new tab)</span>
                   </a>
                 </li>
@@ -123,27 +143,27 @@ export function Contact() {
             </ul>
           </div>
 
-          <div className="col-span-12 lg:col-span-5 lg:col-start-8">
-            <p className="text-[15px] text-night-slate">Or leave a note here</p>
-            <form ref={form} onSubmit={send} className="mt-2 space-y-6" noValidate={false}>
+          <form ref={form} onSubmit={send} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Your name" name="user_name" />
               <Field label="Email" name="user_email" type="email" />
-              <Field label="What are you working on?" name="message" textarea />
-              <div className="flex flex-wrap items-center gap-6 pt-4">
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="inline-flex h-12 items-center rounded-full bg-night-ink px-7 text-[15px] font-medium text-[#1B1D21] transition-[transform,background-color,opacity] duration-300 hover:bg-white active:scale-[0.97] disabled:opacity-60"
-                >
-                  {status === 'sending' ? 'Sending…' : 'Send message'}
-                </button>
-                <p role="status" className="text-[15px] text-night-slate">
-                  {status === 'sent' && 'Message sent. I’ll reply soon.'}
-                  {status === 'fallback' && 'The form couldn’t send. Opening your email app instead.'}
-                </p>
-              </div>
-            </form>
-          </div>
+            </div>
+            <Field label="Message" name="message" textarea />
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                type="submit"
+                disabled={status === 'sending'}
+                className="inline-flex h-11 items-center gap-2 rounded-full bg-fg px-6 text-[14px] font-medium text-bg transition-[transform,opacity] duration-200 active:scale-[0.97] disabled:opacity-60"
+              >
+                {status === 'sending' ? 'Sending…' : 'Send message'}
+                <Send size={14} aria-hidden />
+              </button>
+              <p role="status" className="text-[14px] text-muted">
+                {status === 'sent' && 'Message sent. I’ll reply soon.'}
+                {status === 'fallback' && 'The form couldn’t send. Opening your email app instead.'}
+              </p>
+            </div>
+          </form>
         </div>
       </div>
     </section>
