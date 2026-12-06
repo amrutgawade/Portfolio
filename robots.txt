@@ -1,0 +1,5 @@
+User-Agent: *
+Allow: /
+
+Host: https://amrut.is-a.dev
+Sitemap: https://amrut.is-a.dev/sitemap.xml
